@@ -86,9 +86,21 @@ for N in 0 1 2 3 4 5 6 7; do
   fi
 done
 
-# --- Cluster ---------------------------------------------------------------------
+# --- Cluster (Dataplane V2 + multi-networking; both only settable at creation) -----
 if gcloud container clusters describe "$CLUSTER_NAME" --region="$REGION" --project="$PROJECT" >/dev/null 2>&1; then
-  echo "cluster $CLUSTER_NAME already exists; skipping creation"
+  echo "cluster $CLUSTER_NAME already exists; verifying Dataplane V2 and multi-networking..."
+  dpv2="$(gcloud container clusters describe "$CLUSTER_NAME" --region="$REGION" --project="$PROJECT" \
+    --format='value(networkConfig.datapathProvider)')"
+  multinet="$(gcloud container clusters describe "$CLUSTER_NAME" --region="$REGION" --project="$PROJECT" \
+    --format='value(networkConfig.enableMultiNetworking)')"
+  if [ "$dpv2" != "ADVANCED_DATAPATH" ] || [ "$multinet" != "True" ]; then
+    echo "ERROR: existing cluster is not usable for Path B:" >&2
+    echo "  networkConfig.datapathProvider=${dpv2:-unset} (need ADVANCED_DATAPATH)" >&2
+    echo "  networkConfig.enableMultiNetworking=${multinet:-unset} (need True)" >&2
+    echo "Both settings are fixed at cluster creation (--enable-dataplane-v2" >&2
+    echo "--enable-multi-networking). Create a new cluster, or pick another CLUSTER_NAME." >&2
+    exit 1
+  fi
 else
   gcloud container clusters create "$CLUSTER_NAME" \
     --project="$PROJECT" \

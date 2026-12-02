@@ -71,13 +71,56 @@ for pod in llmd-nixlbench-1 llmd-nixlbench-2; do
   fi
 done
 
-logs="$(k logs llmd-nixlbench-2 -n "$NS" 2>/dev/null || true)"
-echo "$logs" | tail -n 25
+# Only the initiator master rank (rank 0; etcd assigns ranks in registration
+# order, so either pod may hold it - see ai-dynamo/nixl
+# benchmark/nixlbench/src/worker/worker.cpp:158-167 and src/main.cpp:222-226)
+# prints the result table, so collect the logs of both pods.
+logs=""
+for pod in llmd-nixlbench-1 llmd-nixlbench-2; do
+  pod_logs="$(k logs "$pod" -n "$NS" 2>/dev/null || true)"
+  echo "--- logs $pod (last 25 lines) ---"
+  printf '%s\n' "$pod_logs" | tail -n 25
+  logs="$(printf '%s\n%s\n' "$logs" "$pod_logs")"
+done
 
-# Report the highest bandwidth figure nixlbench printed (GB/s column).
-peak="$(echo "$logs" | grep -oE '[0-9]+\.[0-9]+' | sort -g | tail -n 1 || true)"
-if [ -n "$MIN_BW" ] && [ -n "$peak" ]; then
+# Extract the peak bandwidth from nixlbench's result table. Format defined in
+# ai-dynamo/nixl benchmark/nixlbench/src/utils/utils.cpp: printStatsHeader()
+# (lines 1782-1817) emits one header row of setw-padded column titles
+#   Block Size (B)  Batch Size  B/W (GB/Sec)  [Aggregate B/W (GB/Sec)
+#   Network Util (%)]  Avg Lat. (us)  Avg Prep (us) ...
+# followed by a '-' separator; printStats() (lines 1875-1906) emits one data
+# row per block size with the same column order: integer block size, integer
+# batch size, bandwidth as fixed 6-decimal GB/s, then latencies in us.
+# Column titles contain spaces, so the header is split on runs of >= 2 spaces
+# to locate the first column whose title contains "GB/s" (case-insensitive);
+# that index is then applied to whitespace-split data rows. Only rows whose
+# first two fields are integers and whose bandwidth field is a decimal number
+# are considered, so IP addresses, timestamps and latency figures elsewhere in
+# the log cannot satisfy the floor.
+peak="$(printf '%s\n' "$logs" | awk '
+  bw_col == 0 && tolower($0) ~ /gb\/s/ {
+    line = $0
+    sub(/^[[:space:]]+/, "", line)
+    sub(/[[:space:]]+$/, "", line)
+    n = split(line, cols, /  +/)
+    for (i = 1; i <= n; i++) {
+      if (tolower(cols[i]) ~ /gb\/s/) { bw_col = i; break }
+    }
+    next
+  }
+  bw_col > 0 && NF >= bw_col && $1 ~ /^[0-9]+$/ && $2 ~ /^[0-9]+$/ \
+    && $bw_col ~ /^[0-9]+\.[0-9]+$/ {
+    if (!found || $bw_col + 0 > peak + 0) { peak = $bw_col; found = 1 }
+  }
+  END { if (found) print peak }
+' || true)"
+
+if [ -n "$MIN_BW" ]; then
+  printf '%s\n' "$MIN_BW" | grep -qE '^[0-9]+(\.[0-9]+)?$' \
+    || fail "LLMD_NIXL_MIN_BW_GBPS='$MIN_BW' is not a non-negative decimal number"
+  [ -n "$peak" ] \
+    || fail "LLMD_NIXL_MIN_BW_GBPS=$MIN_BW is set but no 'B/W (GB/Sec)' value was parsed from the nixlbench result table (header 'Block Size (B)  Batch Size  B/W (GB/Sec) ...'); cannot verify the bandwidth floor"
   awk -v p="$peak" -v m="$MIN_BW" 'BEGIN { exit !(p + 0 >= m + 0) }' \
-    || fail "peak reported figure ${peak} < floor ${MIN_BW} GB/s"
+    || fail "peak B/W ${peak} GB/s < floor ${MIN_BW} GB/s"
 fi
-pass "both nixlbench ranks completed with consistency checks enabled"
+pass "both nixlbench ranks completed with consistency checks enabled; peak B/W: ${peak:-not parsed} GB/s"

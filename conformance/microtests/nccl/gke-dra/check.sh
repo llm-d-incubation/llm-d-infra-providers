@@ -67,7 +67,7 @@ k wait --for=condition=Ready pod/llmd-nccl-dra-test-host-1 pod/llmd-nccl-dra-tes
   || fail "stage 2 pods did not become Ready (check DRA capacity on two nodes)"
 
 if ! k exec -n "$NS" llmd-nccl-dra-test-host-1 -- test -x /usr/local/gib/scripts/run_nccl_tests.sh; then
-  skip "stage 1 passed; stage 2 needs the gIB launcher on the nodes: apply gpudirect-rdma/nccl-rdma-installer.yaml from GoogleCloudPlatform/container-engine-accelerators and re-run"
+  skip "stage 1 passed; stage 2 needs the gIB launcher on the nodes (installed by cloud-providers/gke/scripts/provision-dra-dranet.sh); on clusters provisioned otherwise, apply gpudirect-rdma/nccl-rdma-installer.yaml from GoogleCloudPlatform/container-engine-accelerators and re-run"
 fi
 
 out="$(k exec -n "$NS" llmd-nccl-dra-test-host-1 -- \

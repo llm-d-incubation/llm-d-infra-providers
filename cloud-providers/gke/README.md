@@ -34,7 +34,9 @@ Gateway mode additionally requires
 2. **Deterministic scripts** - [scripts/](scripts/). Idempotent where possible;
    announce resources and require confirmation before creating billable
    capacity (`ASSUME_YES=1` for CI).
-3. **AI skill** - [skills/create-gke-infra-llm-d/](skills/create-gke-infra-llm-d/),
+3. **AI skill** -
+   [create-gke-infra-llm-d](https://github.com/llm-d-incubation/llm-d-skills/tree/main/skills/create-gke-infra-llm-d)
+   in llm-d-incubation/llm-d-skills (see [skills/README.md](skills/README.md)),
    an interactive agent skill with IAM preflight, guardrails, and validation,
    anchored in the same sources of truth as the scripts. Google also maintains
    a broader agent skills collection in
@@ -74,7 +76,9 @@ conformance/bin/llmd-infra-check --profile conformance/profiles/gke-pd-disaggreg
 
 These are caused by infrastructure choices but bite when llm-d is deployed:
 
-* **gIB 1.10+ required for vLLM 0.11.0+** (NCCL 2.27). Path B only; use at least
+* **gIB 1.10+ required for vLLM 0.11.0+** (NCCL 2.27). Both provisioning
+  scripts (Path A `provision-dra-dranet.sh` and Path B
+  `provision-multinet-gib.sh`) install the gIB installer DaemonSet; use at least
   the installer DaemonSet from container-engine-accelerators PR #511.
 * **NCCL tuner crash when gIB is installed** unless `NCCL_TUNER_PLUGIN=none` and
   `NCCL_NET_PLUGIN=""` (llm-d GKE overlays apply this via

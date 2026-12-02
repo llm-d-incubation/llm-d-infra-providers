@@ -7,10 +7,12 @@ llm-d (cluster, GPU node pools, RDMA networking on either the DRA/DRANET or the
 multi-networking/gIB path, Gateway API prerequisites), with IAM preflight,
 announce-before-create guardrails, and a validation checklist.
 
-Originated in the
-[llm-d-skills](https://github.com/llm-d-incubation/llm-d-skills) repository; the
-copy here is the provider-maintained version. The hand-off targets referenced
-by the skill (`deploy-llm-d`, `llm-d-autoconfig`) live in that repository and
-are linked by absolute URL.
+Source of truth:
+[llm-d-skills/skills/create-gke-infra-llm-d](https://github.com/llm-d-incubation/llm-d-skills/tree/main/skills/create-gke-infra-llm-d)
+(entry point `SKILL.md`, step-by-step references under `references/`). The
+skill is not copied into this repository; its hand-off targets (`deploy-llm-d`,
+`llm-d-autoconfig`) live in the same repository.
 
-Skill entry point: [create-gke-infra-llm-d/SKILL.md](create-gke-infra-llm-d/SKILL.md)
+The skill is anchored in the same sources of truth as the provisioning scripts
+in [../scripts/](../scripts/) and is validated with the
+[conformance suite](../../../conformance/README.md).

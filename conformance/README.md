@@ -128,10 +128,11 @@ first lines declare metadata:
 | `gke.accelerator-node-labels` | `infra_provider=gke accelerator=gpu` |
 | `gke.rdma-topology-labels` | `infra_provider=gke rdma=roce\|ib` |
 | `gke.dranet-devices` | `infra_provider=gke rdma=roce\|ib dra=nic\|gpu-nic` |
-| `gke.multinet-rdma-networks`, `gke.gib-installer` | `infra_provider=gke rdma=roce dra=none` |
+| `gke.multinet-rdma-networks` | `infra_provider=gke rdma=roce dra=none` |
+| `gke.gib-installer` | `infra_provider=gke rdma=roce dra=none\|gpu-nic` |
 | `gke.gateway-classes` | `infra_provider=gke gateway_provider=gke` |
 | `microtest.nccl.gke-multinet` | `infra_provider=gke rdma=roce dra=none` |
-| `microtest.nccl.gke-a4x` | `infra_provider=gke rdma=roce\|ib dra=none\|nic` |
+| `microtest.nccl.gke-a4x` | `infra_provider=gke rdma=roce\|ib dra=none` |
 | `microtest.nccl.gke-dra` | `infra_provider=gke rdma=roce dra=gpu-nic` |
 | `microtest.nixl.gke-dra` | `infra_provider=gke rdma=roce dra=gpu-nic` |
 

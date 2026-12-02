@@ -8,9 +8,10 @@
 # Prerequisite: the diagnostic image drives mpirun via
 # /usr/local/gib/scripts/run_nccl_tests.sh, which is a HOST mount populated by
 # the nccl-rdma-installer DaemonSet (gpudirect-rdma/nccl-rdma-installer.yaml in
-# GoogleCloudPlatform/container-engine-accelerators). Apply that DaemonSet even
-# on DRA/DRANET clusters before running this stage; check.sh verifies and
-# reports if it is missing.
+# GoogleCloudPlatform/container-engine-accelerators).
+# cloud-providers/gke/scripts/provision-dra-dranet.sh applies that DaemonSet;
+# clusters provisioned by other means must apply it manually before running
+# this stage. check.sh verifies and reports if it is missing.
 apiVersion: v1
 kind: Service
 metadata:

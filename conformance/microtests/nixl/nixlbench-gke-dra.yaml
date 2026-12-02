@@ -2,8 +2,9 @@
 #
 # Two identical pods on distinct nodes each claim one PCIe-aligned
 # (gpu.nvidia.com, mrdma.google.com) device pair via gke-rdma-template and run
-# nixlbench coordinated through etcd (rank roles auto-assign; rank 0 acts as
-# target, rank 1 as initiator). op_type READ mirrors llm-d's disaggregation
+# nixlbench coordinated through etcd (rank roles auto-assign by registration
+# order; rank 0 acts as initiator and prints the result table, rank 1 as
+# target). op_type READ mirrors llm-d's disaggregation
 # data path: the decode pod pulls KV cache from the prefill pod with one-sided
 # RDMA reads.
 #

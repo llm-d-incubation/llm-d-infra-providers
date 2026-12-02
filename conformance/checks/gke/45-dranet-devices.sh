@@ -31,9 +31,17 @@ if [ "$(dim dra)" = "gpu-nic" ]; then
   [ "$notrunning" -eq 0 ] || fail "$notrunning NVIDIA DRA driver pod(s) not Running"
   echo "$slices" | grep -q '"driver": "gpu.nvidia.com"' \
     || fail "no ResourceSlice from driver gpu.nvidia.com (NVIDIA GPU DRA driver not publishing devices)"
-  echo "$slices" | grep -q 'resource.kubernetes.io/pcieRoot' \
-    || fail "ResourceSlices do not expose resource.kubernetes.io/pcieRoot (PCIe-aligned GPU+NIC claims will not allocate)"
-  pass "gpu.nvidia.com and mrdma.google.com ResourceSlices present ($nics NIC slice(s)), pcieRoot exposed"
+  # pcieRoot must be present on BOTH drivers' slices: the claim template's
+  # matchAttribute compares the attribute across the GPU and the NIC device, so
+  # a single driver omitting it leaves every claim Pending. Check each driver
+  # separately (ResourceSlice supports the spec.driver field selector) instead
+  # of grepping the combined list, where one driver would mask the other.
+  for drv in gpu.nvidia.com mrdma.google.com; do
+    k get resourceslices --field-selector "spec.driver=$drv" -o json 2>/dev/null \
+      | grep -q 'resource.kubernetes.io/pcieRoot' \
+      || fail "ResourceSlices from driver $drv do not expose resource.kubernetes.io/pcieRoot (PCIe-aligned GPU+NIC claims will not allocate)"
+  done
+  pass "gpu.nvidia.com and mrdma.google.com ResourceSlices present ($nics NIC slice(s)), pcieRoot exposed by both drivers"
 fi
 
 # NIC-only DRA path (e.g. A4X/GB200: mrdma claims + nvidia.com/gpu device plugin).

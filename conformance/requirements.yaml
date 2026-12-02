@@ -27,6 +27,10 @@ gke.dranet-devices:
 
 gke.gib-installer:
   min_gib: "1.10"
+  # Observable proxy for min_gib: the installer DaemonSet image tag.
+  # container-engine-accelerators#511 ("upgrade nccl plugin to 1.1.0") moved
+  # gpudirect-gib/nccl-plugin-gib from v1.0.6 to v1.1.0; that tag is the floor.
+  min_installer_image_tag: "1.1.0"
   min_nccl: "2.27"
   vllm_from: "0.11.0"
   installer_ref: https://github.com/GoogleCloudPlatform/container-engine-accelerators/pull/511

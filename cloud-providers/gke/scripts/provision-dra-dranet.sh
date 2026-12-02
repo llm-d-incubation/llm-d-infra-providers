@@ -10,6 +10,11 @@
 #   llm-d docs/infrastructure/providers/gke (DRA + DRANET section)
 #   https://docs.cloud.google.com/kubernetes-engine/docs/how-to/set-up-dra
 #   https://docs.cloud.google.com/kubernetes-engine/docs/how-to/allocate-network-resources-dra
+#   https://docs.cloud.google.com/kubernetes-engine/docs/how-to/automated-rdma-nccl-installer
+#     (gIB / NCCL RDMA binaries are still required on DRANET node pools)
+#
+# Installs: COS NVIDIA driver DaemonSet, NVIDIA GPU DRA driver (helm), and the
+# gIB / NCCL RDMA installer DaemonSet (nccl-rdma-installer, kube-system).
 #
 # Version floors: managed DRANET needs GKE Standard 1.34.1-gke.1829001+;
 # GPU DRA targets GKE 1.35+; Dataplane V2 can only be enabled at cluster creation.
@@ -119,6 +124,19 @@ helm upgrade --install nvidia-dra-driver-gpu nvidia/nvidia-dra-driver-gpu \
   --set 'kubeletPlugin.tolerations[0].key=nvidia.com/gpu' \
   --set 'kubeletPlugin.tolerations[0].operator=Exists' \
   --set 'kubeletPlugin.tolerations[0].effect=NoSchedule'
+
+# --- gIB / NCCL RDMA installer -----------------------------------------------------
+# DRANET replaces the multi-network attachment only; inter-node RoCE still needs the
+# NCCL/gIB binaries on each node (Google's DRANET GPUDirect RDMA guide mounts
+# /home/kubernetes/bin/gib from this DaemonSet or the equivalent automated
+# installer): https://docs.cloud.google.com/kubernetes-engine/docs/how-to/automated-rdma-nccl-installer
+# vLLM 0.11.0+ requires NCCL 2.27 => gIB 1.10+ (see llm-d GKE guide; installer
+# version per container-engine-accelerators PR #511). The DaemonSet selects nodes
+# by cloud.google.com/gke-accelerator in (nvidia-h200-141gb, nvidia-b200), which
+# the DRA node pool carries. It populates /home/kubernetes/bin/gib, which the
+# NCCL fabric micro-test (microtest.nccl.gke-dra, stage 2) mounts.
+echo "installing gIB / NCCL RDMA installer DaemonSet..."
+kubectl apply -f https://raw.githubusercontent.com/GoogleCloudPlatform/container-engine-accelerators/refs/heads/master/gpudirect-rdma/nccl-rdma-installer.yaml
 
 echo
 echo "provisioning complete. Validate with:"

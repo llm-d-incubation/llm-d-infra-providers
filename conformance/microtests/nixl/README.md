@@ -36,7 +36,10 @@ The check SKIPs with instructions when `LLMD_NIXLBENCH_IMAGE` is unset.
 * Both ranks exit 0 with `--check_consistency` enabled.
 * Optional bandwidth floor via `LLMD_NIXL_MIN_BW_GBPS` (unset = report-only,
   because healthy figures vary strongly with block size, NIC count per pod, and
-  machine shape).
+  machine shape). The floor is compared against the maximum of the
+  `B/W (GB/Sec)` column of nixlbench's result table (printed by the rank 0
+  initiator). When the floor is set and no result row can be parsed, the check
+  fails instead of passing.
 * If throughput is far below the fabric line rate, or transfers fail with
   `NIXL_ERR_REMOTE_DISCONNECT`, re-run with `UCX_PROTO_INFO=y` in the pod env and
   inspect which transports UCX selected: `rc_mlx5`/GPUDirect paths are healthy;

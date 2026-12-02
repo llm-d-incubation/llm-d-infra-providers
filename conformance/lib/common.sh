@@ -46,7 +46,20 @@ req() {
 # k - kubectl against the current context, never prompting.
 k() { kubectl --request-timeout=20s "$@"; }
 
-# semver_ge <a> <b> - true if dotted version a >= b (numeric fields only).
+# semver_ge <a> <b> - true if dotted version a >= b. Fields are compared
+# numerically; a non-numeric suffix on a field (e.g. "1-gke.123") is ignored
+# and missing fields count as 0. POSIX awk only: `sort -V` is a GNU extension
+# and is absent from the BSD sort shipped with macOS.
 semver_ge() {
-  [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n1)" = "$2" ]
+  awk -v a="$1" -v b="$2" 'BEGIN {
+    na = split(a, av, "."); nb = split(b, bv, ".")
+    n = (na > nb ? na : nb)
+    for (i = 1; i <= n; i++) {
+      ai = (i in av ? av[i] + 0 : 0)
+      bi = (i in bv ? bv[i] + 0 : 0)
+      if (ai > bi) exit 0
+      if (ai < bi) exit 1
+    }
+    exit 0
+  }'
 }

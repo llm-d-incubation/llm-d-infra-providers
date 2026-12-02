@@ -2,7 +2,7 @@
 # conformance-check
 # id: microtest.nccl.gke-a4x
 # description: Two-node NCCL all_gather on A4X (GB200) over gIB/RoCE with an IMEX compute domain
-# dimensions: infra_provider=gke accelerator=gpu rdma=roce|ib dra=none|nic
+# dimensions: infra_provider=gke accelerator=gpu rdma=roce|ib dra=none
 # type: microtest
 #
 # A4X variant of the two-node NCCL fabric test: 4 GPUs + 4 RDMA networks
@@ -10,6 +10,12 @@
 # ComputeDomain (IMEX channel via DRA) as required on GB200. Skips at runtime
 # when the cluster has no nvidia-gb200 nodes, so it can share dimension spaces
 # with the A3 Ultra / A4 variants.
+#
+# Scoped to dra=none: nccl-test.yaml attaches the NICs through GKE
+# multi-networking annotations (networking.gke.io/interfaces, rdma-0..3), which
+# do not exist on DRANET (dra=nic) node pools. A DRANET-claim variant for A4X
+# dra=nic is still to be written; until then the gke-a4x-pd-disaggregation
+# profile (rdma=ib dra=nic) does not select this micro-test.
 #
 # Tunables:
 #   LLMD_NCCL_NAMESPACE        namespace for test pods   (default llmd-conformance)
