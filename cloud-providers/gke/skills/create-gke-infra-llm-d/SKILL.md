@@ -25,7 +25,7 @@ description: Create or prepare GKE infrastructure (cluster, GPU node pools, RDMA
 
 Do not improvise commands. Every step in this skill is anchored in:
 
-* llm-d GKE infrastructure guide: `${LLMD_PATH}/docs/infrastructure/cloud-providers/gke/README.md`
+* llm-d GKE infrastructure guide: `${LLMD_PATH}/docs/infrastructure/providers/gke/README.md`
 * llm-d RDMA and networking guide: `${LLMD_PATH}/docs/infrastructure/rdma/README.md`
 * llm-d GKE gateway guide: `${LLMD_PATH}/docs/infrastructure/gateway/gke.md`
 * GCP: [AI Hypercomputer custom GKE cluster](https://docs.cloud.google.com/ai-hypercomputer/docs/create/gke-ai-hypercompute-custom)

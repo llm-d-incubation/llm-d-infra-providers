@@ -30,4 +30,4 @@ gke.gib-installer:
   min_nccl: "2.27"
   vllm_from: "0.11.0"
   installer_ref: https://github.com/GoogleCloudPlatform/container-engine-accelerators/pull/511
-  source: docs/infrastructure/cloud-providers/gke/README.md
+  source: docs/infrastructure/providers/gke/README.md

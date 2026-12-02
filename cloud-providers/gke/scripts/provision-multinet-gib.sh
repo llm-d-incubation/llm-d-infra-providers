@@ -9,7 +9,7 @@
 #
 # Sources of truth:
 #   https://docs.cloud.google.com/ai-hypercomputer/docs/create/gke-ai-hypercompute-custom
-#   llm-d docs/infrastructure/cloud-providers/gke
+#   llm-d docs/infrastructure/providers/gke
 #
 # WARNING: do not enable managed DRANET on a cluster using this path; the DRANET
 # driver and Device-type Network resources manage the same NICs and must not be

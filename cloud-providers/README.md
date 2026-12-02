@@ -8,11 +8,15 @@ llm-d, qualified against the [conformance suite](../conformance/README.md).
 | Provider | Status |
 |---|---|
 | [gke](gke/) | pilot provider: docs, scripts, AI skill, conformance profiles; external Terraform and AI-skill links ([accelerated-platforms](https://github.com/GoogleCloudPlatform/accelerated-platforms)) |
-| [aks](aks/) | migrated docs; owners needed |
-| [digitalocean](digitalocean/) | migrated docs; owners needed |
-| [minikube](minikube/) | migrated docs; owners needed |
-| [openshift](openshift/) | migrated docs; owners needed |
-| [openshift-aws](openshift-aws/) | migrated docs; owners needed |
+| [aks](aks/) | pointer to the upstream llm-d guide; owners needed |
+| [digitalocean](digitalocean/) | pointer to the upstream llm-d guide; owners needed |
+| [minikube](minikube/) | pointer to the upstream llm-d guide; owners needed |
+| [openshift](openshift/) | pointer to the upstream llm-d guide; owners needed |
+| [openshift-aws](openshift-aws/) | pointer to the upstream llm-d guide; owners needed |
+
+Provisioning guides are maintained upstream in
+[`llm-d/docs/infrastructure/providers`](https://github.com/llm-d/llm-d/tree/main/docs/infrastructure/providers)
+and are not copied here; each provider folder links to its guide.
 
 To add a provider (EKS, OKE, bare-metal, ...), see
 [CONTRIBUTING.md](../CONTRIBUTING.md).

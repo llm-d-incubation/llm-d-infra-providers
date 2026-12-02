@@ -8,7 +8,7 @@ This is the path consumed by the wide-ep-lws guide's GKE overlay
 Sources:
 
 * GCP: [AI Hypercomputer custom GKE cluster](https://docs.cloud.google.com/ai-hypercomputer/docs/create/gke-ai-hypercompute-custom) (all commands below)
-* `${LLMD_PATH}/docs/infrastructure/cloud-providers/gke/README.md` (A3/A4 guidance, gIB versions, workload configuration)
+* `${LLMD_PATH}/docs/infrastructure/providers/gke/README.md` (A3/A4 guidance, gIB versions, workload configuration)
 * `${LLMD_PATH}/docs/infrastructure/rdma/README.md` (GKE platform notes)
 
 > [!NOTE]

@@ -7,7 +7,7 @@ constrained to the same PCIe root.
 
 Sources:
 
-* `${LLMD_PATH}/docs/infrastructure/cloud-providers/gke/README.md`, section "GPU Dynamic Resource Allocation (DRA) and DRANET (RoCE) on GKE"
+* `${LLMD_PATH}/docs/infrastructure/providers/gke/README.md`, section "GPU Dynamic Resource Allocation (DRA) and DRANET (RoCE) on GKE"
 * GCP: [Set up GPU DRA](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/set-up-dra)
 * GCP: [GKE managed DRANET](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/allocate-network-resources-dra)
 * GCP: [AI Hypercomputer custom GKE cluster](https://docs.cloud.google.com/ai-hypercomputer/docs/create/gke-ai-hypercompute-custom)

@@ -1,4 +1,5 @@
-# OWNERS NEEDED. Content migrated from llm-d/docs/infrastructure/gateway/agentgateway.md.
+# OWNERS NEEDED. The deployment guide lives upstream in
+# llm-d/docs/infrastructure/gateway/agentgateway.md; README.md here is a pointer.
 # To adopt this gateway provider, add yourself here via PR and announce in llm-d
 # Slack #sig-installation (see ../../GOVERNANCE.md).
 approvers: []

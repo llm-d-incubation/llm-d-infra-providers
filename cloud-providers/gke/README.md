@@ -28,8 +28,9 @@ Gateway mode additionally requires
 
 ## Provisioning methods
 
-1. **Guided documentation** - [docs/README.md](docs/README.md) (migrated from
-   `llm-d/docs/infrastructure/cloud-providers/gke`).
+1. **Guided documentation** - the
+   [llm-d GKE infrastructure guide](https://github.com/llm-d/llm-d/tree/main/docs/infrastructure/providers/gke),
+   maintained upstream in the llm-d repository (not duplicated here).
 2. **Deterministic scripts** - [scripts/](scripts/). Idempotent where possible;
    announce resources and require confirmation before creating billable
    capacity (`ASSUME_YES=1` for CI).
@@ -85,4 +86,5 @@ These are caused by infrastructure choices but bite when llm-d is deployed:
 * **Topology placement**: use pod affinity on `cloud.google.com/gce-topology-block`;
   for scale, Topology Aware Scheduling with Kueue + LeaderWorkerSet.
 
-Details and workarounds: [docs/README.md](docs/README.md#known-issues).
+Details and workarounds: the
+[Known Issues section of the upstream GKE guide](https://github.com/llm-d/llm-d/blob/main/docs/infrastructure/providers/gke/README.md#known-issues).

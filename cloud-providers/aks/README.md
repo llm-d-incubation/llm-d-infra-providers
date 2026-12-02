@@ -1,9 +1,15 @@
 # Azure Kubernetes Service (AKS) infrastructure provider for llm-d
 
-**Status: owners needed.** Documentation was migrated as-is from
-`llm-d/docs/infrastructure/cloud-providers/aks`; see [docs/README.md](docs/README.md).
+**Status: owners needed.**
+
+The provisioning guide for this provider is maintained in the llm-d repository
+and is intentionally not duplicated here:
+
+* [docs/infrastructure/providers/aks](https://github.com/llm-d/llm-d/tree/main/docs/infrastructure/providers/aks)
 
 To adopt this provider: add yourself to [OWNERS](OWNERS), state the supported
 dimension profiles, and qualify the provisioning steps against the
 [conformance suite](../../conformance/README.md) (see
-[CONTRIBUTING.md](../../CONTRIBUTING.md)).
+[CONTRIBUTING.md](../../CONTRIBUTING.md)). Provider-specific tooling (scripts,
+AI skills, conformance profiles) belongs in this folder; the guide itself stays
+upstream.

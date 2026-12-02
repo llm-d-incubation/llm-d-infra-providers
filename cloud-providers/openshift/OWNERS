@@ -1,4 +1,5 @@
-# OWNERS NEEDED. Content migrated from llm-d/docs/infrastructure/cloud-providers/openshift.
+# OWNERS NEEDED. The provisioning guide lives upstream in
+# llm-d/docs/infrastructure/providers/openshift; README.md here is a pointer.
 # To adopt this provider, add yourself here via PR and announce in llm-d Slack
 # #sig-installation (see GOVERNANCE.md).
 approvers: []

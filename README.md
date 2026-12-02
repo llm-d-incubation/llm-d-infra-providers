@@ -62,7 +62,7 @@ the dimension profiles the provider claims to support.
 
 | Method | Properties |
 |---|---|
-| Guided documentation | Transparent, easy to follow manually; prone to bit rot |
+| Guided documentation | Transparent, easy to follow manually; prone to bit rot. Maintained upstream in [`llm-d/docs/infrastructure`](https://github.com/llm-d/llm-d/tree/main/docs/infrastructure) and linked from provider folders |
 | Deterministic scripts / IaC (Terraform, shell) | Reproducible, automatable; less adaptable |
 | AI skills | Interactive, adaptable to context; requires anchoring in docs to avoid drift |
 
@@ -97,15 +97,18 @@ and a pod-to-pod NIXL transfer benchmark. Captured runs from live clusters are i
 | Provider | Owners | Methods | Qualified profiles |
 |---|---|---|---|
 | [gke](cloud-providers/gke/) | see `cloud-providers/gke/OWNERS` | docs, scripts, AI skill | `gke-optimized-baseline`, `gke-pd-disaggregation`, `gke-wide-ep-lws`, `gke-a4x-pd-disaggregation` |
-| [aks](cloud-providers/aks/) | needed | docs (migrated from llm-d) | - |
-| [digitalocean](cloud-providers/digitalocean/) | needed | docs (migrated from llm-d) | - |
-| [minikube](cloud-providers/minikube/) | needed | docs (migrated from llm-d) | - |
-| [openshift](cloud-providers/openshift/) | needed | docs (migrated from llm-d) | - |
-| [openshift-aws](cloud-providers/openshift-aws/) | needed | docs (migrated from llm-d) | - |
+| [aks](cloud-providers/aks/) | needed | pointer to the upstream llm-d guide | - |
+| [digitalocean](cloud-providers/digitalocean/) | needed | pointer to the upstream llm-d guide | - |
+| [minikube](cloud-providers/minikube/) | needed | pointer to the upstream llm-d guide | - |
+| [openshift](cloud-providers/openshift/) | needed | pointer to the upstream llm-d guide | - |
+| [openshift-aws](cloud-providers/openshift-aws/) | needed | pointer to the upstream llm-d guide | - |
 
 "Qualified profiles" lists the conformance profiles the provider's tooling has
-been validated against. Providers without owners carry documentation migrated
-from `llm-d/docs/infrastructure` as-is and need a maintainer to progress.
+been validated against. Provisioning guides that originate in
+[`llm-d/docs/infrastructure`](https://github.com/llm-d/llm-d/tree/main/docs/infrastructure)
+are not copied into this repository; provider folders link to them so that each
+guide has a single source of truth. Providers without owners hold only that
+pointer and need a maintainer to progress.
 
 ## Contributing
 

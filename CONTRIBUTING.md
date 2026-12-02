@@ -31,10 +31,15 @@ Use [`cloud-providers/gke/`](cloud-providers/gke/) as the reference layout:
 cloud-providers/<name>/
   OWNERS
   README.md                 # entry point: methods, coverage matrix, qualification
-  docs/                     # guided documentation
   scripts/                  # deterministic provisioning scripts / IaC
   skills/                   # AI skills (optional)
 ```
+
+Guided documentation for a provider is maintained upstream in
+[`llm-d/docs/infrastructure`](https://github.com/llm-d/llm-d/tree/main/docs/infrastructure)
+and linked from the provider `README.md`; do not copy it into this repository.
+Add documentation here only for tooling that lives here (scripts, skills,
+conformance profiles).
 
 ## Contributing conformance checks
 

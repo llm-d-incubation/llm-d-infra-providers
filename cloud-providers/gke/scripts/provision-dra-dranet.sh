@@ -7,7 +7,7 @@
 # same PCIe root).
 #
 # Sources of truth:
-#   llm-d docs/infrastructure/cloud-providers/gke (DRA + DRANET section)
+#   llm-d docs/infrastructure/providers/gke (DRA + DRANET section)
 #   https://docs.cloud.google.com/kubernetes-engine/docs/how-to/set-up-dra
 #   https://docs.cloud.google.com/kubernetes-engine/docs/how-to/allocate-network-resources-dra
 #
