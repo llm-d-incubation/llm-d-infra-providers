@@ -64,7 +64,8 @@ Captured evidence:
 [gke-gpu-standalone-pass.txt](../../conformance/examples/gke-gpu-standalone-pass.txt),
 [gke-a4x-multinet-standalone-pass.txt](../../conformance/examples/gke-a4x-multinet-standalone-pass.txt),
 [gke-a4x-nccl-all-gather-detail.txt](../../conformance/examples/gke-a4x-nccl-all-gather-detail.txt)
-(see [conformance/examples/](../../conformance/examples/) for how to read them).
+(see [conformance/examples/](../../conformance/examples/) for how to read them,
+and for which checks changed after the captures were taken).
 
 Run:
 

@@ -35,6 +35,13 @@ figures are verbatim.
   per-size algbw/busbw columns, `#wrong 0` throughout, peak 189.33 GB/s
   (~95% of the 4x400G per-node line rate).
 
+The captures are dated and are not regenerated when a check changes. Since
+they were taken, `gke.gib-installer` was tightened: it now fails when the
+DaemonSet schedules onto zero nodes or when the installer image tag is below
+the floor in `requirements.yaml`, and its evidence line reports that tag. The
+`[ PASS ] gke.gib-installer` line in the 2026-08-11 capture is the output of
+the earlier version; the tightened check has not been re-run on that cluster.
+
 A failing check looks like this (same cluster, `gke-optimized-baseline`
 profile, before Gateway API enablement): the indented output states the
 observed condition and the remediation.
