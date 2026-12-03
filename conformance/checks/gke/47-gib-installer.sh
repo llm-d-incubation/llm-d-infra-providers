@@ -2,17 +2,20 @@
 # conformance-check
 # id: gke.gib-installer
 # description: gIB / NCCL RDMA installer DaemonSet is running on all GPU nodes
-# dimensions: infra_provider=gke rdma=roce dra=none|gpu-nic
+# dimensions: infra_provider=gke rdma=roce dra=none
 set -euo pipefail
 . "$LLMD_CONFORMANCE_ROOT/lib/common.sh"
 
 require_cmd kubectl
 
 # The installer DaemonSet from GoogleCloudPlatform/container-engine-accelerators
-# (gpudirect-rdma/nccl-rdma-installer.yaml) places RDMA binaries in
-# /home/kubernetes/bin/gib on each node. Both GKE provisioning scripts (Path A
-# DRA+DRANET and Path B multi-networking) apply it; the NCCL fabric micro-tests
-# mount that directory.
+# (gpudirect-rdma/nccl-rdma-installer.yaml) places the gIB tree in
+# /home/kubernetes/bin/gib and the gIB NCCL plugin libraries in the host NVIDIA
+# lib64 directory on each node. Scoped to dra=none (Path B, multi-networking):
+# the wide-ep GKE overlay mounts that directory, so the node-level install is a
+# workload requirement there. Path A (dra=gpu-nic) does not install it: the
+# pd-disaggregation overlay does not use gIB, and the Path A NCCL micro-test
+# uses the gIB tree inside the diagnostic image.
 row="$(k get daemonsets -A --no-headers 2>/dev/null | grep -i 'rdma' | head -n 1 || true)"
 [ -n "$row" ] || fail "no RDMA installer DaemonSet found (apply gpudirect-rdma/nccl-rdma-installer.yaml)"
 

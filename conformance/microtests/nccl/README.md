@@ -10,7 +10,7 @@ model-server start.
 |---|---|---|
 | [gke-multinet](gke-multinet/) | `infra_provider=gke rdma=roce dra=none` | Google's two-pod `run_nccl_tests.sh` (all_gather, 1K-8G) over `rdma-0..7` multi-network annotations + gIB. Skips on GB200 shapes |
 | [gke-a4x](gke-a4x/) | `infra_provider=gke rdma=roce\|ib dra=none` | A4X/GB200 shape: 4 GPUs + `rdma-0..3` per node via multi-networking, arm64 image, two-node NVIDIA ComputeDomain (IMEX) claim. Skips when no GB200 nodes. No DRANET (`dra=nic`) variant yet |
-| [gke-dra](gke-dra/) | `infra_provider=gke rdma=roce dra=gpu-nic` | Stage 1: single-node all_reduce with 8 PCIe-aligned DRA GPU+NIC claims. Stage 2: two-pod all_gather with DRA claims |
+| [gke-dra](gke-dra/) | `infra_provider=gke rdma=roce dra=gpu-nic` | Stage 1: single-node all_reduce with 8 PCIe-aligned DRA GPU+NIC claims. Stage 2: two-pod all_gather with DRA claims, using the gIB tree inside the diagnostic image, so the cluster needs no gIB installer DaemonSet |
 
 ## Pass criteria
 
@@ -30,9 +30,13 @@ conformance floor passes.
 
 ## Notes
 
-* NCCL environment comes from `/usr/local/gib/scripts/set_nccl_env.sh` inside the
-  diagnostic image. Do not overlay manual `NCCL_*` settings; Google's gIB config
-  checker rejects several combinations, and guidance changes across gIB versions.
+* NCCL environment comes from `/usr/local/gib/scripts/set_nccl_env.sh`, sourced
+  inside the diagnostic container. The diagnostic image ships its own
+  `/usr/local/gib`. `gke-multinet` mounts the host directory populated by the
+  gIB installer DaemonSet over it, which also validates the node-level install
+  that the wide-ep overlay depends on. `gke-a4x` and `gke-dra` use the in-image
+  copy. Do not overlay manual `NCCL_*` settings; Google's gIB config checker
+  rejects several combinations, and guidance changes across gIB versions.
 * Test pods request all 8 GPUs and all RDMA interfaces of each node (a GKE
   requirement: RDMA NICs are not shareable across pods on a node).
 * Adding a provider variant: create `<provider-variant>/check.sh` with the

@@ -10,6 +10,9 @@
 #          and NCCL bring-up (NVLink path).
 # Stage 2: two such pods on distinct nodes run all_gather over the RoCE fabric
 #          via Google's run_nccl_tests.sh. Proves inter-node GPUDirect RDMA.
+#          The launcher and the gIB plugins come from the diagnostic image
+#          itself (see nccl-two-node.yaml): the cluster does not need the
+#          nccl-rdma-installer DaemonSet, which Path A does not install.
 #
 # Tunables:
 #   LLMD_NCCL_NAMESPACE        namespace for test pods   (default llmd-conformance)
@@ -66,9 +69,11 @@ k wait --for=condition=Ready pod/llmd-nccl-dra-test-host-1 pod/llmd-nccl-dra-tes
   -n "$NS" --timeout="${TIMEOUT}s" \
   || fail "stage 2 pods did not become Ready (check DRA capacity on two nodes)"
 
-if ! k exec -n "$NS" llmd-nccl-dra-test-host-1 -- test -x /usr/local/gib/scripts/run_nccl_tests.sh; then
-  skip "stage 1 passed; stage 2 needs the gIB launcher on the nodes (installed by cloud-providers/gke/scripts/provision-dra-dranet.sh); on clusters provisioned otherwise, apply gpudirect-rdma/nccl-rdma-installer.yaml from GoogleCloudPlatform/container-engine-accelerators and re-run"
-fi
+# The launcher ships inside the diagnostic image. Its absence is a defect of the
+# image tag in nccl-two-node.yaml, not a property of the cluster, so this is a
+# failure and not a skip.
+k exec -n "$NS" llmd-nccl-dra-test-host-1 -- test -x /usr/local/gib/scripts/run_nccl_tests.sh \
+  || fail "stage 2: /usr/local/gib/scripts/run_nccl_tests.sh missing in the diagnostic image (check the image tag in nccl-two-node.yaml)"
 
 out="$(k exec -n "$NS" llmd-nccl-dra-test-host-1 -- \
   /usr/local/gib/scripts/run_nccl_tests.sh -t all_gather -b 1K -e 8G \

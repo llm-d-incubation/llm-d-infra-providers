@@ -76,10 +76,12 @@ conformance/bin/llmd-infra-check --profile conformance/profiles/gke-pd-disaggreg
 
 These are caused by infrastructure choices but bite when llm-d is deployed:
 
-* **gIB 1.10+ required for vLLM 0.11.0+** (NCCL 2.27). Both provisioning
-  scripts (Path A `provision-dra-dranet.sh` and Path B
-  `provision-multinet-gib.sh`) install the gIB installer DaemonSet; use at least
-  the installer DaemonSet from container-engine-accelerators PR #511.
+* **gIB 1.10+ required for vLLM 0.11.0+** (NCCL 2.27). Path B only:
+  `provision-multinet-gib.sh` installs the gIB installer DaemonSet, which the
+  wide-ep overlay mounts; use at least the installer DaemonSet from
+  container-engine-accelerators PR #511. Path A (`provision-dra-dranet.sh`)
+  does not install gIB: llm-d states it is generally not required for
+  inference workloads, and the pd-disaggregation overlay does not mount it.
 * **NCCL tuner crash when gIB is installed** unless `NCCL_TUNER_PLUGIN=none` and
   `NCCL_NET_PLUGIN=""` (llm-d GKE overlays apply this via
   `disable-gke-nccl-tuner-patch`).

@@ -5,13 +5,19 @@
 # claims (gke-rdma-template: GPU + mrdma.google.com NIC on a shared PCIe root),
 # following Google's DRANET NCCL validation walkthrough for A3 Ultra/A4/B200.
 #
-# Prerequisite: the diagnostic image drives mpirun via
-# /usr/local/gib/scripts/run_nccl_tests.sh, which is a HOST mount populated by
-# the nccl-rdma-installer DaemonSet (gpudirect-rdma/nccl-rdma-installer.yaml in
-# GoogleCloudPlatform/container-engine-accelerators).
-# cloud-providers/gke/scripts/provision-dra-dranet.sh applies that DaemonSet;
-# clusters provisioned by other means must apply it manually before running
-# this stage. check.sh verifies and reports if it is missing.
+# No host gIB mount. Google's x86 manifests mount the host directory
+# /home/kubernetes/bin/gib (populated by the nccl-rdma-installer DaemonSet) over
+# /usr/local/gib. Path A clusters do not run that DaemonSet: llm-d
+# pd-disaggregation does not use gIB, and the DaemonSet also copies the gIB NCCL
+# plugin libraries into the node's NVIDIA driver library directory
+# (/home/kubernetes/bin/nvidia/lib64). The diagnostic image already contains
+# the tree: it installs the
+# nccl-gib package, which ships /usr/local/gib/{scripts,configs,lib64} including
+# run_nccl_tests.sh, the gIB plugins and a pre-qualified NCCL core. This
+# manifest therefore mounts nothing at /usr/local/gib and uses the in-image
+# copy, as Google's A4X manifest (nccl-test-imex-a4x.yaml) does, so the test has
+# no dependency on node-level gIB. run_nccl_tests.sh prepends
+# /usr/local/gib/lib64 to LD_LIBRARY_PATH for the MPI ranks itself.
 apiVersion: v1
 kind: Service
 metadata:
@@ -53,9 +59,6 @@ spec:
     - name: library-dir-host
       hostPath:
         path: /home/kubernetes/bin/nvidia
-    - name: gib
-      hostPath:
-        path: /home/kubernetes/bin/gib
     - name: shared-memory
       emptyDir:
         medium: "Memory"
@@ -66,8 +69,6 @@ spec:
       volumeMounts:
         - name: library-dir-host
           mountPath: /usr/local/nvidia
-        - name: gib
-          mountPath: /usr/local/gib
         - name: shared-memory
           mountPath: /dev/shm
       env:
@@ -132,9 +133,6 @@ spec:
     - name: library-dir-host
       hostPath:
         path: /home/kubernetes/bin/nvidia
-    - name: gib
-      hostPath:
-        path: /home/kubernetes/bin/gib
     - name: shared-memory
       emptyDir:
         medium: "Memory"
@@ -145,8 +143,6 @@ spec:
       volumeMounts:
         - name: library-dir-host
           mountPath: /usr/local/nvidia
-        - name: gib
-          mountPath: /usr/local/gib
         - name: shared-memory
           mountPath: /dev/shm
       env:
